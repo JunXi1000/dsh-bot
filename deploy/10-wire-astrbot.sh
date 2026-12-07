@@ -1,9 +1,10 @@
 #!/bin/bash
-# 阶段8：给 3407005283 加一条反向 WebSocket，指向 AstrBot(127.0.0.1:6199/ws)
+# 阶段8：给当前登录的 QQ 加一条反向 WebSocket，指向 AstrBot(127.0.0.1:6199/ws)
 set -euo pipefail
 
 TOKEN=$(cat /opt/astrbot/data/snowluma_token.txt)
-CFG=/opt/snowluma/config/onebot_3407005283.json
+CFG=$(ls /opt/snowluma/config/onebot_*.json 2>/dev/null | head -1)
+[ -n "$CFG" ] || { echo "找不到 onebot 配置"; exit 1; }
 
 python3 - "$TOKEN" "$CFG" <<'PY'
 import json, sys

@@ -46,7 +46,7 @@ MOODS = {
 }
 
 DEFAULT_CFG = {
-    "owner_ids": ["1791803677"],
+    "owner_ids": [],
     "sticker_auto_prob": 0.3,
     "sticker_cooldown_sec": 45,
     "enable_auto_sticker": True,

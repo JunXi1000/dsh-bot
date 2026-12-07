@@ -29,7 +29,8 @@ SERVICES = [
     "xrdp",
 ]
 
-SNOWLUMA_CONF = "/opt/snowluma/config/onebot_3407005283.json"
+_SL_CONFS = sorted(glob.glob("/opt/snowluma/config/onebot_*.json"))
+SNOWLUMA_CONF = _SL_CONFS[0] if _SL_CONFS else ""
 QR_PATH = "/tmp/qq-verify-qr.png"
 ASTRBOT_CONF = "/opt/astrbot/data/cmd_config.json"
 
