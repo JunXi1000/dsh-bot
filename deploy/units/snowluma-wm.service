@@ -1,0 +1,16 @@
+[Unit]
+Description=SnowLuma 窗口管理器 (fluxbox)
+Requires=snowluma-x.service
+After=snowluma-x.service
+
+[Service]
+Type=simple
+User=snowluma
+Environment=HOME=/home/snowluma
+Environment=DISPLAY=:1
+ExecStart=/usr/bin/fluxbox
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

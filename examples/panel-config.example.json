@@ -1,0 +1,15 @@
+{
+  "host": "YOUR_SERVER_IP",
+  "user": "root",
+  "key_source": "dsh-key1.pem",
+  "panel_port": 8099,
+  "forwards": [
+    [6185, 6185],
+    [5099, 5099],
+    [6081, 6081],
+    [3389, 3389]
+  ],
+  "snowluma_proxy_port": 5100,
+  "snowluma_upstream_port": 5099,
+  "vnc_password": "CHANGE_ME"
+}

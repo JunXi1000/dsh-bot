@@ -1,0 +1,15 @@
+[Unit]
+Description=SnowLuma Xvfb 虚拟屏幕 (:1)
+After=network.target
+
+[Service]
+Type=simple
+User=snowluma
+Environment=HOME=/home/snowluma
+RuntimeDirectory=snowluma
+ExecStart=/usr/bin/Xvfb :1 -screen 0 1920x1080x24 -nolisten tcp -ac -noreset +extension GLX +render
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=SnowLuma 协议端 (OneBot v11 + WebUI 5099)
+Requires=snowluma-x.service
+After=snowluma-x.service snowluma-qq.service
+
+[Service]
+Type=simple
+User=snowluma
+WorkingDirectory=/opt/snowluma
+Environment=HOME=/home/snowluma
+Environment=DISPLAY=:1
+Environment=XDG_RUNTIME_DIR=/run/snowluma
+Environment=NODE_ENV=production
+# 自动同意 EULA / 隐私政策（无人值守）
+Environment=SNOWLUMA_ACCEPT_EULA=1
+Environment=SNOWLUMA_ACCEPT_PRIVACY=1
+# 关闭"登录后自动注入"，由人工在 WebUI 手动 Load
+Environment=SNOWLUMA_HOOKAUTOLOAD=0
+ExecStart=/opt/snowluma/launcher.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

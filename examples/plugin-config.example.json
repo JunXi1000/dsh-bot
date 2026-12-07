@@ -1,0 +1,15 @@
+{
+  "owner_ids": [
+    "YOUR_QQ_ID"
+  ],
+  "sticker_auto_prob": 0.3,
+  "sticker_cooldown_sec": 45,
+  "enable_auto_sticker": true,
+  "qzone_default_right": 1,
+  "auto_collect": true,
+  "collect_max_total": 160,
+  "collect_min_kb": 6,
+  "collect_max_kb": 3000,
+  "self_name": "",
+  "former_names": []
+}

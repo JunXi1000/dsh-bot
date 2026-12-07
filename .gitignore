@@ -1,0 +1,47 @@
+# ===== 凭据 / 私钥（绝对不进仓库）=====
+dsh-key1.pem
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# ===== 本机私有配置：含服务器地址 / 密码 / 隧道参数 =====
+panel/config.json
+panel/_remote.ps1
+panel/_remote.sh
+panel/_code_dump.txt
+tunnel.bat
+tunnel.sh
+安装开机自动登录.bat
+deploy/rsh.sh
+deploy/05-display.sh
+deploy/07-access.sh
+
+# ===== 运行时数据：含 QQ 号 =====
+plugin_src/astrbot_plugin_yueying_kit/config.json
+plugin_src/astrbot_plugin_yueying_kit/faces.json
+
+# ===== 截图 / 二维码 / 探测缓存 =====
+qq-*.png
+qq-*.jpg
+qr-*.png
+chk.json
+nm.txt
+px.txt
+*.log
+
+# ===== 图片资产（体积大，按需自行生成）=====
+stickers2/
+plugin_src/**/stickers/
+plugin_src/**/_faces.tar.gz
+
+# ===== 本地记忆 / 工具产物 =====
+.workbuddy/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# ===== 部署过程截图（含桌面画面，不入库）=====
+deploy/*.png

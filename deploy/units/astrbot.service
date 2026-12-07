@@ -1,0 +1,17 @@
+[Unit]
+Description=AstrBot 机器人主程序 (面板 6185)
+After=network.target
+
+[Service]
+Type=simple
+User=astrbot
+WorkingDirectory=/opt/astrbot
+Environment=HOME=/home/astrbot
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Shanghai
+ExecStart=/opt/astrbot/venv/bin/python /opt/astrbot/main.py
+Restart=always
+RestartSec=6
+
+[Install]
+WantedBy=multi-user.target

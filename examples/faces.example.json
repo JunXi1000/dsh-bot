@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "faces": [
+    {
+      "key": "happy",
+      "kind": "meme",
+      "desc": "开心：笑到眯眼",
+      "tags": ["开心", "笑", "哈哈"],
+      "emoji_id": "YOUR_UIN_x_x_x_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_x_x"
+    },
+    {
+      "key": "speechless",
+      "kind": "meme",
+      "desc": "无语：面无表情盯着",
+      "tags": ["无语", "沉默", "尴尬"],
+      "emoji_id": "YOUR_UIN_x_x_x_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_x_x"
+    },
+    {
+      "key": "shy",
+      "kind": "meme",
+      "desc": "害羞：别过头不敢看",
+      "tags": ["害羞", "脸红", "不好意思"],
+      "emoji_id": "YOUR_UIN_x_x_x_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_x_x"
+    }
+  ]
+}

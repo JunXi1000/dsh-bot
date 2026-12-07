@@ -1,0 +1,6 @@
+name: astrbot_plugin_yueying_kit
+display_name: 月影工具箱
+desc: QQ 收藏表情（原生表情样式发送 + 自动捡图） + 改昵称/签名/头像 + 群名片/群头衔/在线状态/戳一戳/点赞/QQ空间动态
+version: 2.0.0
+author: dsh
+repo: https://example.local/yueying-kit

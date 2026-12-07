@@ -1,0 +1,13 @@
+[Unit]
+Description=限制 xrdp(3389) 仅允许本机/隧道访问
+DefaultDependencies=no
+After=network-pre.target
+Before=network.target xrdp.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '/usr/sbin/iptables -C INPUT -p tcp --dport 3389 ! -i lo -j DROP 2>/dev/null || /usr/sbin/iptables -I INPUT -p tcp --dport 3389 ! -i lo -j DROP'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

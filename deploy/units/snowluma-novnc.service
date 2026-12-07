@@ -1,0 +1,15 @@
+[Unit]
+Description=SnowLuma noVNC (浏览器版远程桌面，127.0.0.1:6081)
+Requires=snowluma-vnc.service
+After=snowluma-vnc.service
+
+[Service]
+Type=simple
+User=snowluma
+Environment=HOME=/home/snowluma
+ExecStart=/usr/share/novnc/utils/novnc_proxy --vnc 127.0.0.1:5900 --listen 127.0.0.1:6081
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

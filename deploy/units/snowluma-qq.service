@@ -1,0 +1,19 @@
+[Unit]
+Description=Linux QQ 客户端 (无头桌面 :1)
+Requires=snowluma-x.service snowluma-wm.service
+After=snowluma-x.service snowluma-wm.service
+
+[Service]
+Type=simple
+User=snowluma
+Environment=HOME=/home/snowluma
+Environment=DISPLAY=:1
+Environment=XDG_RUNTIME_DIR=/run/snowluma
+Environment=XDG_SESSION_TYPE=x11
+Environment=QT_QPA_PLATFORM=xcb
+ExecStart=/usr/bin/dbus-run-session -- /opt/QQ/qq --no-sandbox --disable-gpu --disable-software-rasterizer --disable-gpu-compositing
+Restart=on-failure
+RestartSec=8
+
+[Install]
+WantedBy=multi-user.target

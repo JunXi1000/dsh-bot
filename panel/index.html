@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QQ Bot 控制台</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{
+    --bg:#0a0d13; --side:#0d111a; --card:#121722; --card2:#161c28;
+    --line:#1f2734; --txt:#e7ecf6; --dim:#7f8aa3; --dim2:#5a6478;
+    --acc:#4d8dff; --ok:#2fd07a; --warn:#f0b429; --err:#ff5f57;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--txt); overflow:hidden;
+    font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:grid;grid-template-columns:212px 1fr;height:100vh}
+
+  /* ---------------- 侧栏 ---------------- */
+  .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+  .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#4d8dff,#8b5cf6);
+        display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;box-shadow:0 4px 14px rgba(77,141,255,.35)}
+  .brand b{display:block;font-size:14px;letter-spacing:.3px}
+  .brand span{display:block;font-size:11px;color:var(--dim2);letter-spacing:1.5px;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{
+    all:unset;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;
+    color:var(--dim);font-size:13.5px;cursor:pointer;position:relative;transition:.15s;
+  }
+  .nav button:hover{background:rgba(255,255,255,.04);color:var(--txt)}
+  .nav button.on{background:rgba(77,141,255,.12);color:#cfe0ff}
+  .nav button.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--acc)}
+  .nav i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45}
+  .nav button.on i{opacity:1;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+
+  .side-foot{margin-top:auto;padding:10px 8px 2px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim2)}
+  .tunnel{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:none}
+  .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(47,208,122,.7)}
+  .dot.err{background:var(--err);box-shadow:0 0 8px rgba(255,95,87,.6)}
+  .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(240,180,41,.6)}
+
+  /* ---------------- 主区 ---------------- */
+  .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .top{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);flex:none}
+  .top h1{font-size:16px;font-weight:600;letter-spacing:.2px}
+  .top p{font-size:12px;color:var(--dim2);margin-top:1px}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .stamp{font-size:12px;color:var(--dim2);font-variant-numeric:tabular-nums}
+  .btn{
+    all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font-size:12.5px;
+    background:var(--card2);border:1px solid var(--line);color:var(--dim);transition:.15s;
+  }
+  .btn:hover{border-color:#2e3a4d;color:var(--txt)}
+  .btn.primary{background:rgba(77,141,255,.14);border-color:rgba(77,141,255,.35);color:#bcd3ff}
+  .btn.danger{background:rgba(255,95,87,.10);border-color:rgba(255,95,87,.30);color:#ff9a93}
+  .btn.danger:hover{background:rgba(255,95,87,.18);border-color:rgba(255,95,87,.5);color:#ffb3ae}
+  .btn.warn{background:rgba(240,180,41,.10);border-color:rgba(240,180,41,.30);color:#f3c35c}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .side-foot .tip{margin-top:6px;line-height:1.6;color:var(--dim2)}
+
+  .view{display:none;flex:1;min-height:0;padding:18px 22px 22px}
+  .view.on{display:block;overflow:auto}
+  .view.frame.on{display:flex;flex-direction:column;overflow:hidden;padding:14px 18px 18px}
+
+  /* ---------------- 概览 ---------------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .stat .k{font-size:11.5px;color:var(--dim2);letter-spacing:.6px;margin-bottom:7px}
+  .stat .v{font-size:21px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:12px;font-weight:400;color:var(--dim2);margin-left:3px}
+  .stat .sub{font-size:11.5px;color:var(--dim2);margin-top:6px}
+  .bar{height:4px;border-radius:3px;background:#1c2431;overflow:hidden;margin-top:9px}
+  .bar>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#4d8dff,#8b5cf6);transition:width .5s}
+
+  .row2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+  .card h2{font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h2 .tag{margin-left:auto;font-size:11px;font-weight:400;color:var(--dim2)}
+
+  /* 登录验证二维码 */
+  .qrwrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  #qr-img{width:190px;height:190px;border-radius:10px;background:#fff;padding:6px;flex:0 0 auto}
+  .qrside{flex:1;min-width:210px;font-size:12.5px;line-height:1.9;color:#cbd4e4}
+  .qrside p{margin:0 0 8px}
+  .qrside .qrhint{color:var(--dim)}
+  .qrside .qrdim{color:var(--dim2);font-size:11.5px}
+
+  .svcs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .svc{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;background:var(--card2);border:1px solid transparent}
+  .svc .nm{font-size:12.5px;color:#cbd4e4}
+  .svc .en{font-size:10.5px;color:var(--dim2)}
+  .svc .st{margin-left:auto;font-size:10.5px;padding:2px 7px;border-radius:20px;font-variant-numeric:tabular-nums}
+  .st.ok{background:rgba(47,208,122,.12);color:#5ce49b}
+  .st.err{background:rgba(255,95,87,.12);color:#ff8b84}
+  .st.warn{background:rgba(240,180,41,.12);color:#f3c35c}
+
+  .bothead{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+  .avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#2b3550,#1a2130);object-fit:cover;
+          border:1px solid #2a3446;flex:none}
+  .bothead .nm{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .bothead .qq{font-size:12px;color:var(--dim2);font-variant-numeric:tabular-nums;margin-top:2px}
+  .pill{font-size:10.5px;padding:2px 8px;border-radius:20px;background:rgba(47,208,122,.12);color:#5ce49b;font-weight:400}
+  .pill.off{background:rgba(255,95,87,.12);color:#ff8b84}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kv div{background:var(--card2);border-radius:8px;padding:9px 11px}
+  .kv span{display:block;font-size:11px;color:var(--dim2);margin-bottom:2px}
+  .kv b{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  /* ---------------- 内嵌页 ---------------- */
+  .frame-bar{display:flex;align-items:center;gap:8px;padding:0 0 10px;flex:none;flex-wrap:wrap}
+  .url{font-size:12px;color:var(--dim2);font-family:ui-monospace,Consolas,monospace;
+       background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:7px}
+  .frame-bar .spacer{margin-left:auto}
+  .frame-wrap{flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .hint{font-size:12px;color:var(--dim2);padding:6px 0 0;flex:none}
+  .hint code{background:var(--card2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;
+             font-family:ui-monospace,Consolas,monospace;color:#cfe0ff}
+
+  /* ---------------- 日志 ---------------- */
+  .logbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  select{all:unset;background:var(--card);border:1px solid var(--line);color:var(--txt);
+         padding:6px 10px;border-radius:7px;font-size:12.5px;cursor:pointer}
+  label.chk{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:6px;cursor:pointer}
+  input[type=checkbox]{accent-color:var(--acc);width:13px;height:13px}
+  pre.log{
+    background:#0b0f17;border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+    font:12px/1.65 ui-monospace,Consolas,"Courier New",monospace;color:#c3ccdb;
+    height:calc(100vh - 210px);overflow:auto;white-space:pre-wrap;word-break:break-all;
+  }
+  pre.log .l-err{color:#ff8b84}
+  pre.log .l-warn{color:#f3c35c}
+  pre.log .l-info{color:#8fb4ff}
+  pre.log .l-dim{color:#66718a}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+         background:#1b2230;border:1px solid #2c3a4f;color:#dbe5f5;padding:9px 16px;border-radius:9px;
+         font-size:12.5px;transition:.25s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .skeleton{color:var(--dim2);font-size:13px;padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">Q</div>
+      <div><b>QQ Bot 控制台</b><span>Local Panel</span></div>
+    </div>
+    <nav class="nav">
+      <button data-view="overview" class="on"><i></i>概览</button>
+      <button data-view="astrbot"><i></i>AstrBot 面板</button>
+      <button data-view="snowluma"><i></i>SnowLuma</button>
+      <button data-view="qq"><i></i>QQ 扫码 / 桌面</button>
+      <button data-view="logs"><i></i>运行日志</button>
+    </nav>
+    <div class="side-foot">
+      <div class="tunnel"><span class="dot" id="tdot"></span><span id="ttext">隧道检测中…</span></div>
+      <div id="thost">—</div>
+      <div class="tip">关掉浏览器不会断开隧道<br>要断开请点右上角「关闭面板」</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div>
+        <h1 id="vtitle">概览</h1>
+        <p id="vsub">服务器与机器人运行状态</p>
+      </div>
+      <div class="right">
+        <span class="stamp" id="stamp">—</span>
+        <button class="btn warn" id="btnReconnect" style="display:none">重连隧道</button>
+        <button class="btn" id="btnRefresh">刷新</button>
+        <button class="btn danger" id="btnQuit">关闭面板</button>
+      </div>
+    </header>
+
+    <!-- 概览 -->
+    <section class="view on" id="view-overview">
+      <div class="stats">
+        <div class="stat"><div class="k">运行时长</div><div class="v" id="s-uptime">—</div><div class="sub" id="s-boot">—</div></div>
+        <div class="stat"><div class="k">系统负载</div><div class="v" id="s-load">—</div><div class="sub" id="s-cores">—</div></div>
+        <div class="stat"><div class="k">内存</div><div class="v" id="s-mem">—</div><div class="bar"><i id="s-membar" style="width:0"></i></div><div class="sub" id="s-swap">—</div></div>
+        <div class="stat"><div class="k">磁盘</div><div class="v" id="s-disk">—</div><div class="bar"><i id="s-diskbar" style="width:0"></i></div><div class="sub" id="s-diskfree">—</div></div>
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <h2>服务状态 <span class="tag" id="svc-tag">—</span></h2>
+          <div class="svcs" id="svcList"><div class="skeleton">加载中…</div></div>
+        </div>
+
+        <div class="card">
+          <h2>机器人 <span class="tag" id="bot-tag">—</span></h2>
+          <div class="bothead">
+            <img class="avatar" id="bot-avatar" alt="">
+            <div>
+              <div class="nm"><span id="bot-nick">—</span><span class="pill" id="bot-pill">—</span></div>
+              <div class="qq" id="bot-qq">—</div>
+            </div>
+          </div>
+          <div class="kv">
+            <div><span>好友</span><b id="bot-friends">—</b></div>
+            <div><span>群聊</span><b id="bot-groups">—</b></div>
+            <div><span>协议端链路</span><b id="bot-link">—</b></div>
+            <div><span>大模型</span><b id="bot-llm">—</b></div>
+          </div>
+          <div style="margin-top:10px;font-size:11.5px;color:var(--dim2);line-height:1.9" id="bot-ver">—</div>
+        </div>
+      </div>
+
+      <!-- QQ 登录验证（仅在检测到待扫码时出现） -->
+      <div class="card" id="qrCard" style="display:none;margin-top:14px">
+        <h2>QQ 登录验证 <span class="tag" id="qr-tag">待扫码</span></h2>
+        <div class="qrwrap">
+          <img id="qr-img" alt="QQ 验证二维码">
+          <div class="qrside">
+            <p>QQ 重启后需要手机验证。请用<b>手机 QQ</b> 扫描左侧二维码，然后在手机上点「允许」。</p>
+            <p class="qrhint">扫完后下方状态会自动变成「在线」，这条提示也会消失。</p>
+            <p id="qr-time" class="qrdim">—</p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" id="qr-refresh">重新截取</button>
+              <button class="btn" data-view-jump="qq">去远程桌面</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AstrBot -->
+    <section class="view frame" id="view-astrbot">
+      <div class="frame-bar">
+        <span class="url">http://127.0.0.1:6185</span>
+        <span class="spacer"></span>
+        <button class="btn" data-open="http://127.0.0.1:6185/">新窗口打开</button>
+        <button class="btn" data-reload="view-astrbot">重载</button>
+      </div>
+      <div class="frame-wrap"><iframe data-src="http://127.0.0.1:6185/" title="AstrBot"></iframe></div>
+      <div class="hint">首次访问需登录：账号 <code>astrbot</code>，密码见部署记录。</div>
+    </section>
+
+    <!-- SnowLuma -->
+    <section class="view frame" id="view-snowluma">
+      <div class="frame-bar">
+        <span class="url">http://127.0.0.1:5100 &nbsp;(反向代理 → 5099)</span>
+        <span class="spacer"></span>
+        <button class="btn" data-open="http://127.0.0.1:5100/">新窗口打开</button>
+        <button class="btn" data-reload="view-snowluma">重载</button>
+      </div>
+      <div class="frame-wrap"><iframe data-src="http://127.0.0.1:5100/" title="SnowLuma"></iframe></div>
+      <div class="hint">SnowLuma 原始页面禁止被嵌入，这里经本地反代去掉了该限制。</div>
+    </section>
+
+    <!-- QQ -->
+    <section class="view frame" id="view-qq">
+      <div class="frame-bar">
+        <span class="url">http://127.0.0.1:6081/vnc.html</span>
+        <span class="spacer"></span>
+        <button class="btn" data-open="http://127.0.0.1:6081/vnc.html?autoconnect=1&resize=scale">新窗口打开</button>
+        <button class="btn" data-reload="view-qq">重载</button>
+      </div>
+      <div class="frame-wrap"><iframe data-src="http://127.0.0.1:6081/vnc.html?autoconnect=1&resize=scale" title="QQ Desktop"></iframe></div>
+      <div class="hint">VNC 密码 <code id="vncpass">—</code>　·　这是 QQ 所在的无头桌面，扫码登录、查看消息都在这里。</div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="view" id="view-logs">
+      <div class="logbar">
+        <select id="logSvc">
+          <option value="astrbot">AstrBot</option>
+          <option value="snowluma-app">SnowLuma 协议端</option>
+          <option value="snowluma-qq">QQ 客户端</option>
+          <option value="snowluma-x">虚拟桌面</option>
+          <option value="snowluma-vnc">VNC</option>
+          <option value="snowluma-novnc">noVNC</option>
+          <option value="xrdp">远程桌面</option>
+        </select>
+        <select id="logLines">
+          <option value="100">最近 100 行</option>
+          <option value="200" selected>最近 200 行</option>
+          <option value="500">最近 500 行</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="logAuto" checked>自动刷新（3s）</label>
+        <span class="spacer" style="margin-left:auto"></span>
+        <button class="btn" id="logRefresh">立即刷新</button>
+      </div>
+      <pre class="log" id="logBox">加载中…</pre>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const TITLES = {
+  overview: ['概览', '服务器与机器人运行状态'],
+  astrbot:  ['AstrBot 面板', '大模型 / 插件 / 平台配置'],
+  snowluma: ['SnowLuma', 'QQ 协议端控制台'],
+  qq:       ['QQ 扫码 / 桌面', '无头桌面实时画面'],
+  logs:     ['运行日志', 'journalctl 实时输出'],
+};
+
+const SVC_NAME = {
+  'snowluma-x':'虚拟桌面', 'snowluma-wm':'窗口管理器', 'snowluma-vnc':'VNC 服务',
+  'snowluma-novnc':'noVNC 网页', 'snowluma-qq':'QQ 客户端', 'snowluma-app':'协议端',
+  'astrbot':'AstrBot', 'xrdp':'远程桌面',
+};
+
+let STATE = { view:'overview', data:null, logTimer:null, busy:false };
+
+/* ---------- 工具 ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function dur(sec){
+  sec = Number(sec) || 0;
+  if (sec <= 0) return '—';
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  if (d) return d + '<small>天</small>' + h + '<small>时</small>';
+  if (h) return h + '<small>时</small>' + m + '<small>分</small>';
+  return m + '<small>分</small>';
+}
+function durText(sec){
+  sec = Number(sec) || 0;
+  if (sec <= 0) return '—';
+  const d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60);
+  if (d) return `${d} 天 ${h} 小时`;
+  if (h) return `${h} 小时 ${m} 分`;
+  return `${m} 分`;
+}
+function bytes(n){
+  n = Number(n) || 0;
+  const u = ['B','KB','MB','GB','TB'];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1){ n /= 1024; i++; }
+  return (n < 10 ? n.toFixed(1) : Math.round(n)) + ' ' + u[i];
+}
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* ---------- 视图切换 ---------- */
+function show(v){
+  STATE.view = v;
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
+  const [t, s] = TITLES[v] || ['', ''];
+  $('#vtitle').textContent = t;
+  $('#vsub').textContent = s;
+  const fr = $('#view-' + v + ' iframe');
+  if (fr && !fr.src && fr.dataset.src) fr.src = fr.dataset.src;
+  if (v === 'logs') loadLogs();
+  clearInterval(STATE.logTimer); STATE.logTimer = null;
+  if (v === 'logs' && $('#logAuto').checked){
+    STATE.logTimer = setInterval(() => { if (!document.hidden) loadLogs(); }, 3000);
+  }
+}
+
+/* ---------- 状态 ---------- */
+async function refresh(force){
+  if (STATE.busy) return;
+  STATE.busy = true;
+  try{
+    const r = await fetch('/api/status' + (force ? '?force=1' : ''), {cache:'no-store'});
+    const d = await r.json();
+    STATE.data = d;
+    render(d);
+    $('#stamp').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  }catch(e){
+    $('#stamp').textContent = '连接失败';
+    setTunnel(false, '面板服务异常');
+  }finally{
+    STATE.busy = false;
+  }
+}
+
+function setTunnel(ok, text){
+  const d = $('#tdot');
+  d.className = 'dot ' + (ok ? 'ok' : 'err');
+  $('#ttext').textContent = text;
+}
+
+function render(d){
+  $('#thost').textContent = d.host || '';
+  if (d.vnc) $('#vncpass').textContent = d.vnc;
+  const tun = d.tunnel || {};
+  if (d.error){
+    setTunnel(false, '无法连接服务器');
+    toast('无法连接服务器：' + d.error.slice(0, 80));
+  }else if (tun.ok){
+    setTunnel(true, 'SSH 隧道已连接' + (tun.owned === false ? '（外部）' : ''));
+  }else{
+    setTunnel(false, '隧道断开');
+  }
+  $('#btnReconnect').style.display = tun.ok ? 'none' : '';
+  const tt = $('#ttext');
+  if (!tun.ok && tun.log) tt.title = tun.log.slice(-500);
+  else tt.removeAttribute('title');
+
+  /* 服务器指标 */
+  const sys = d.sys || {};
+  $('#s-uptime').innerHTML = dur(sys.uptime);
+  $('#s-boot').textContent = sys.uptime ? '已连续运行' : '—';
+  const load = sys.load || [0,0,0];
+  $('#s-load').textContent = load[0].toFixed(2);
+  $('#s-cores').textContent = `${sys.cores || '?'} 核 · 5 分钟 ${load[1].toFixed(2)} · 15 分钟 ${load[2].toFixed(2)}`;
+
+  const mem = d.mem || {}, disk = d.disk || {};
+  const mt = mem.total || 1, mu = mt - (mem.avail || 0);
+  $('#s-mem').innerHTML = bytes(mu * 1024) + '<small>/ ' + bytes(mt * 1024) + '</small>';
+  $('#s-membar').style.width = Math.min(100, mu / mt * 100).toFixed(1) + '%';
+  const swT = mem.swap_total || 0, swU = swT - (mem.swap_free || 0);
+  $('#s-swap').textContent = swT ? `Swap ${bytes(swU*1024)} / ${bytes(swT*1024)}` : '未启用 Swap';
+
+  const dt = disk.total || 1;
+  $('#s-disk').innerHTML = bytes(disk.used) + '<small>/ ' + bytes(dt) + '</small>';
+  $('#s-diskbar').style.width = Math.min(100, disk.used / dt * 100).toFixed(1) + '%';
+  $('#s-diskfree').textContent = '可用 ' + bytes(disk.free);
+
+  /* 服务 */
+  const svcs = d.services || [];
+  const bad = svcs.filter(s => s.active !== 'active').length;
+  $('#svc-tag').textContent = bad ? `${bad} 个异常` : '全部正常';
+  $('#svc-tag').style.color = bad ? 'var(--err)' : 'var(--ok)';
+  $('#svcList').innerHTML = svcs.map(s => {
+    const ok = s.active === 'active';
+    const cls = ok ? 'ok' : (s.active === 'activating' ? 'warn' : 'err');
+    const en = s.enabled === 'enabled' ? '开机自启' : (s.enabled === 'disabled' ? '手动' : s.enabled);
+    return `<div class="svc">
+      <span class="dot ${cls}" style="box-shadow:none"></span>
+      <div><div class="nm">${esc(SVC_NAME[s.name] || s.name)}</div>
+           <div class="en">${esc(s.name)} · ${esc(en)}</div></div>
+      <span class="st ${cls}">${ok ? durText(s.age) : esc(s.active)}</span>
+    </div>`;
+  }).join('') || '<div class="skeleton">无数据</div>';
+
+  /* 机器人 */
+  const bot = d.bot || {};
+  const online = !!bot.online;
+  $('#bot-nick').textContent = bot.nick || '未登录';
+  $('#bot-pill').textContent = online ? '在线' : '离线';
+  $('#bot-pill').className = 'pill' + (online ? '' : ' off');
+  $('#bot-qq').textContent = bot.qq ? 'QQ ' + bot.qq : '—';
+  $('#bot-friends').textContent = bot.friends ?? '—';
+  $('#bot-groups').textContent = bot.groups ?? '—';
+  const link = Number(d.link || 0);
+  $('#bot-link').innerHTML = link > 0
+    ? '<span style="color:var(--ok)">已连接</span>'
+    : '<span style="color:var(--err)">未连接</span>';
+  const llm = (d.llm || [])[0];
+  $('#bot-llm').textContent = llm ? llm.model : '未配置';
+  if (bot.qq){
+    $('#bot-avatar').src = 'https://q1.qlogo.cn/g?b=qq&nk=' + encodeURIComponent(bot.qq) + '&s=100';
+    $('#bot-avatar').onerror = () => { $('#bot-avatar').style.visibility = 'hidden'; };
+  }
+  const ver = d.versions || {};
+  $('#bot-ver').innerHTML =
+    `AstrBot ${esc(ver.astrbot || '?')} · SnowLuma ${esc(ver.snowluma || '?')}<br>Linux QQ ${esc(ver.qq || '?')}`;
+  if (llm) $('#bot-ver').innerHTML += `<br>模型 ${esc(llm.source || '')} / ${esc(llm.model)}`;
+
+  renderQr(d.qr);
+
+  $('#thost').textContent = d.host || '';
+}
+
+/* ---------- 登录验证二维码 ---------- */
+let QR_SHOWN = '';
+function renderQr(qr){
+  const card = $('#qrCard');
+  if (!qr || !qr.exists || !qr.size){
+    if (card.style.display !== 'none'){ card.style.display = 'none'; QR_SHOWN = ''; }
+    return;
+  }
+  card.style.display = '';
+  const age = qr.age || 0;
+  const expired = age > 300;
+  const tag = $('#qr-tag');
+  tag.textContent = expired ? '可能已过期' : '待扫码';
+  tag.style.color = expired ? 'var(--warn)' : 'var(--err)';
+  const key = String(qr.mtime || 0) + '_' + (qr.size || 0);
+  if (key !== QR_SHOWN){
+    QR_SHOWN = key;
+    $('#qr-img').src = `/api/qr?m=${qr.mtime || 0}`;
+  }
+  $('#qr-time').textContent = expired
+    ? `生成于 ${Math.floor(age / 60)} 分钟前，码大概率失效了，点「重新截取」或在远程桌面里点二维码下方的刷新`
+    : `生成于 ${age < 60 ? age + ' 秒' : Math.floor(age / 60) + ' 分钟'}前`;
+}
+
+/* ---------- 日志 ---------- */
+async function loadLogs(){
+  const svc = $('#logSvc').value, lines = $('#logLines').value;
+  const box = $('#logBox');
+  try{
+    const r = await fetch(`/api/logs?svc=${encodeURIComponent(svc)}&lines=${lines}`, {cache:'no-store'});
+    const d = await r.json();
+    const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+    box.innerHTML = (d.text || '').split('\n').map(line => {
+      const cls = /ERROR|CRITICAL|\bFTL\b|失败/.test(line) ? 'l-err'
+                : /WARN/.test(line) ? 'l-warn'
+                : /INFO|OK /.test(line) ? 'l-info' : 'l-dim';
+      return `<span class="${cls}">${esc(line)}</span>`;
+    }).join('\n');
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }catch(e){
+    box.textContent = '日志读取失败：' + e.message;
+  }
+}
+
+/* ---------- 事件 ---------- */
+$$('.nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+$('#btnRefresh').addEventListener('click', () => { refresh(true); if (STATE.view === 'logs') loadLogs(); });
+$('#logRefresh').addEventListener('click', loadLogs);
+$('#logSvc').addEventListener('change', loadLogs);
+$('#logLines').addEventListener('change', loadLogs);
+$('#logAuto').addEventListener('change', () => show(STATE.view));
+$$('[data-reload]').forEach(b => b.addEventListener('click', () => {
+  const fr = $('#' + b.dataset.reload + ' iframe');
+  if (fr && fr.src) fr.src = fr.src;
+}));
+$$('[data-open]').forEach(b => b.addEventListener('click', () => window.open(b.dataset.open, '_blank')));
+$$('[data-view-jump]').forEach(b => b.addEventListener('click', () => show(b.dataset.viewJump)));
+
+/* 关闭面板：断开 SSH 隧道并退出本地服务（无窗口模式下唯一的退出方式） */
+$('#btnQuit').addEventListener('click', async () => {
+  if (!confirm('关闭面板会同时断开 SSH 隧道，机器人本身仍在服务器上运行。\n\n确定关闭？')) return;
+  const btn = $('#btnQuit');
+  btn.disabled = true; btn.textContent = '正在关闭…';
+  try{
+    await fetch('/api/quit', {method: 'POST', cache: 'no-store'});
+  }catch(e){}
+  document.body.innerHTML = `
+    <style>
+      .bye{height:100vh;display:grid;place-items:center;text-align:center;
+           color:#7f8aa3;font:14px/1.8 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+      .bye b{display:block;font-size:16px;color:#e7ecf6;margin-bottom:8px;font-weight:600}
+      .bye span{color:#5a6478}
+    </style>
+    <div class="bye"><div><b>面板已关闭</b>
+      SSH 隧道已断开，机器人仍在云端运行<br><br>
+      <span>重新启动请双击桌面「QQ Bot 控制台」</span></div></div>`;
+});
+
+$('#btnReconnect').addEventListener('click', async () => {
+  const btn = $('#btnReconnect');
+  btn.disabled = true; btn.textContent = '重连中…';
+  toast('正在重建 SSH 隧道…');
+  try{
+    const r = await fetch('/api/tunnel/restart', {method: 'POST', cache: 'no-store'});
+    const d = await r.json();
+    if (d.ok) toast('隧道已恢复');
+    else toast('隧道仍无法建立，请检查网络 / Clash 是否代理了 22 端口');
+  }catch(e){
+    toast('重连失败：' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '重连隧道';
+  refresh(true);
+});
+
+$('#qr-refresh').addEventListener('click', async () => {
+  const btn = $('#qr-refresh');
+  btn.disabled = true; btn.textContent = '截取中…';
+  try{
+    const r = await fetch('/api/qr/refresh', {cache:'no-store'});
+    const d = await r.json();
+    QR_SHOWN = '';
+    await refresh(true);
+    const online = !!(STATE.data && STATE.data.bot && STATE.data.bot.online);
+    if (d.ok) toast('已重新截取二维码');
+    else if (online) toast('当前已登录，无需扫码');
+    else toast('没截到二维码，QQ 可能不在验证页');
+  }catch(e){
+    toast('截取失败：' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '重新截取';
+});
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });
+
+/* ---------- 启动 ---------- */
+(async function boot(){
+  const r = await fetch('/api/status?force=1').catch(() => null);
+  if (r){ try { const d = await r.json(); render(d); STATE.data = d; } catch(e){} }
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+})();
+</script>
+</body>
+</html>

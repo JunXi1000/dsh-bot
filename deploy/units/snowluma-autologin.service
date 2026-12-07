@@ -1,0 +1,20 @@
+[Unit]
+Description=QQ 一键登录自动点击
+Documentation=file:///opt/snowluma/qq-autologin.sh
+After=snowluma-qq.service
+Wants=snowluma-qq.service
+PartOf=snowluma-qq.service
+
+[Service]
+Type=oneshot
+User=snowluma
+Environment=DISPLAY=:1
+Environment=XAUTHORITY=/home/snowluma/.Xauthority
+ExecStart=/opt/snowluma/qq-autologin.sh
+RemainAfterExit=yes
+TimeoutStartSec=600
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
